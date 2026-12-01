@@ -1,19 +1,22 @@
 name: Sync Codefloe Organization Profile
 
+# GitHub'daki organizasyon profilini ve gizlilik politikasını Codefloe'daki .profile deposuna kopyalar.
+#   profile/README.md -> README.md
+#   GIZLILIK.md       -> GIZLILIK.md
+
 on:
   push:
     branches:
       - main
     paths:
       - "profile/README.md"
+      - "GIZLILIK.md"
 
   workflow_dispatch:
 
 jobs:
   sync:
     name: Sync GitHub profile to Codefloe
-
-    # Runs on your own machine instead of GitHub's servers.
     runs-on: ubuntu-latest
 
     steps:
@@ -31,14 +34,16 @@ jobs:
             exit 1
           fi
 
-          if [ ! -f "profile/README.md" ]; then
-            echo "ERROR: profile/README.md does not exist."
-            exit 1
-          fi
+          for f in profile/README.md GIZLILIK.md; do
+            if [ ! -f "$f" ]; then
+              echo "ERROR: $f does not exist."
+              exit 1
+            fi
+          done
 
           echo "Configuration OK."
 
-      - name: Sync README to Codefloe
+      - name: Sync files to Codefloe
         env:
           CODEFLOE_TOKEN: ${{ secrets.CODEFLOE_TOKEN }}
         run: |
@@ -47,56 +52,40 @@ jobs:
           API="https://codefloe.com/api/v1"
           OWNER="gelecekbilimde"
           REPO=".profile"
-          FILE="README.md"
 
-          echo "Reading current Codefloe README..."
+          sync_file() {
+            local source="$1" target="$2"
+            echo "Syncing ${source} -> ${REPO}/${target}"
 
-          RESPONSE=$(curl \
-            --fail \
-            --silent \
-            --show-error \
-            --connect-timeout 15 \
-            --max-time 60 \
-            -H "Authorization: token ${CODEFLOE_TOKEN}" \
-            -H "Accept: application/json" \
-            "${API}/repos/${OWNER}/${REPO}/contents/${FILE}")
+            local response sha content payload method
+            response=$(curl --silent --show-error --connect-timeout 15 --max-time 60 \
+              -H "Authorization: token ${CODEFLOE_TOKEN}" \
+              -H "Accept: application/json" \
+              "${API}/repos/${OWNER}/${REPO}/contents/${target}" || true)
+            sha=$(printf '%s' "$response" | jq -r '.sha // empty' 2>/dev/null || true)
 
-          SHA=$(printf '%s' "$RESPONSE" | jq -r '.sha')
+            content=$(base64 -w 0 "$source")
+            if [ -n "$sha" ]; then
+              method="PUT"
+              payload=$(jq -n --arg content "$content" --arg sha "$sha" --arg message "Sync ${target} from GitHub" \
+                '{content: $content, sha: $sha, message: $message}')
+            else
+              # Dosya Codefloe'da henüz yoksa oluşturulur.
+              method="POST"
+              payload=$(jq -n --arg content "$content" --arg message "Add ${target} from GitHub" \
+                '{content: $content, message: $message}')
+            fi
 
-          if [ -z "$SHA" ] || [ "$SHA" = "null" ]; then
-            echo "ERROR: Could not get the SHA of the Codefloe README."
-            exit 1
-          fi
+            curl --fail --silent --show-error --connect-timeout 15 --max-time 60 \
+              -X "$method" \
+              -H "Authorization: token ${CODEFLOE_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -d "$payload" \
+              "${API}/repos/${OWNER}/${REPO}/contents/${target}" > /dev/null
+            echo "OK: ${target} (${method})"
+          }
 
-          echo "Current README SHA: ${SHA}"
+          sync_file profile/README.md README.md
+          sync_file GIZLILIK.md GIZLILIK.md
 
-          echo "Encoding GitHub README..."
-
-          CONTENT=$(base64 -w 0 profile/README.md)
-
-          PAYLOAD=$(jq -n \
-            --arg content "$CONTENT" \
-            --arg sha "$SHA" \
-            --arg message "Sync organization profile from GitHub" \
-            '{
-              content: $content,
-              sha: $sha,
-              message: $message
-            }')
-
-          echo "Updating Codefloe README..."
-
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --connect-timeout 15 \
-            --max-time 60 \
-            -X PUT \
-            -H "Authorization: token ${CODEFLOE_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "$PAYLOAD" \
-            "${API}/repos/${OWNER}/${REPO}/contents/${FILE}"
-
-          echo
           echo "SUCCESS: Codefloe organization profile synchronized."
