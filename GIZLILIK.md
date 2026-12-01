@@ -26,7 +26,11 @@ Aşağıdakiler yalnızca telefonunuzda saklanır ve bize ya da başka birine g�
 - İndirdiğiniz bilimsel yayınlar (PDF).
 - Sesli okuma cihazın kendi metin okuma özelliğiyle yapılır.
 
-**Yedekle** dediğinizde bu bilgiler sizin seçtiğiniz bir dosyaya yazılır; dosya sizindir. Uygulamayı silmek bu bilgilerin hepsini siler.
+**Yedekle** dediğinizde bu bilgiler sizin seçtiğiniz bir dosyaya yazılır; dosya sizindir.
+
+Android'de telefonun kendi yedeklemesi açıksa ayarlar, kişisel akış modeli ve Kaydedilenler Android'in otomatik yedeğine girer. Bu yedek Google hesabınızda tutulur ve ekran kilidi varsa uçtan uca şifrelenir; telefondan telefona aktarımda da taşınır. Biz bu yedeği göremeyiz. İndirilen PDF'ler ve hata günlüğü yedeğe girmez.
+
+Uygulamayı silmek cihazdaki bu bilgilerin hepsini siler.
 
 ## İçeriğin alındığı yerler
 
@@ -49,7 +53,11 @@ Akış ya da bildirimler için Gelecek Bilimde'nin kendi sunucusu kullanılıyor
 
 ## Çökme raporları ve analitik
 
-Uygulamalar çökme raporu ya da kullanım analitiği göndermez; Firebase Analytics, Crashlytics ya da benzeri izleyiciler kullanılmaz. Bir hata yaşarsanız bize kendiniz bildirebilirsiniz (aşağıdaki iletişim adresi ya da GitHub).
+Uygulamalar çökme raporu ya da kullanım analitiği göndermez. Firebase Analytics, Crashlytics ya da benzeri izleyiciler kullanılmaz.
+
+Android'de uygulama çökerse ayrıntılar **Ayarlar > Hata günlüğü**'nde yalnızca cihazda saklanır. Bunlar hatanın türü, kod satırları, uygulama ve Android sürümü ve cihaz modelidir. Hata mesajları yazılmaz ve en fazla son 5 kayıt tutulur. Günlüğü görebilir, silebilir ya da isterseniz "Gönder" ile bize iletebilirsiniz (örneğin e-postayla). Hiçbir şey kendiliğinden gönderilmez.
+
+Bir sorunu aşağıdaki iletişim adresinden ya da GitHub'dan da bildirebilirsiniz.
 
 ## İzinler
 
@@ -84,5 +92,5 @@ Effective: 1 December 2026. This summary covers the Gelecek Bilimde apps: Androi
 - **Settings, bookmarks, the on-device "For you" model and downloaded papers stay on your device.** A backup file is written only where you choose.
 - **Content is fetched directly from its sources.** These are gelecekbilimde.net, YouTube, the podcast feed, and public RSS/Atom feeds of news sites, journals, arXiv and DergiPark. As with any connection, those servers can see your IP address.
 - **Notifications.** On the Google Play and App Store versions they use Firebase Cloud Messaging: a random token is subscribed to the topics you choose. The F-Droid version uses no Google services. New-paper alerts are generated on the device.
-- **No crash reporting or analytics SDKs** (no Firebase Analytics, no Crashlytics).
+- **No crash reporting or analytics SDKs** (no Firebase Analytics, no Crashlytics). On Android, crash details are kept only on the device (Settings > Error log) and are sent only if you choose to share them.
 - **We do not sell or share data.** Contact: info@gelecekbilimde.net
